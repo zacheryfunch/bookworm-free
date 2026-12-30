@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<title>Bookworm</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Bookworm"><meta name="theme-color" content="#ffd02e">
+<style>
+@font-face{font-family:Andika;src:url(fonts/andika-latin-400-normal.woff2);font-display:swap}@font-face{font-family:Andika;font-weight:700;src:url(fonts/andika-latin-700-normal.woff2);font-display:swap}@font-face{font-family:"Baloo 2";font-weight:800;src:url(fonts/baloo-2-latin-800-normal.woff2);font-display:swap}
+:root{color-scheme:light dark;--bg:light-dark(#ffd02e,#3a1248);--ink:light-dark(#3a1248,#fff3cf);--page:light-dark(#fffdf6,#26092f);--hot:#d81e5b;--lit:light-dark(#ffd02e,#ffd02e);--seen:light-dark(#ffe0ea,#6b2150)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.45 Andika,"Comic Sans MS",sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
+main{height:100%;display:none;flex-direction:column;align-items:center}
+body[data-s=home] #home,body[data-s=look] #look,body[data-s=read] #read,body[data-s=oops] #oops{display:flex}
+h1,h2{font-family:"Baloo 2",Andika,sans-serif;font-weight:800;line-height:1.05;margin:0;text-align:center;text-wrap:balance}
+h1{font-size:44px}h2{font-size:30px}
+.snap{width:148px;height:148px;border-radius:50%;background:var(--hot);color:#fff;display:grid;place-items:center;box-shadow:0 9px 0 #97103c;flex:none}
+.snap:active{transform:translateY(7px);box-shadow:0 2px 0 #97103c}
+.snap svg{width:82px}
+.quiet{min-height:44px;padding:8px 16px;text-decoration:underline;text-underline-offset:4px;font-size:16px}
+@keyframes sway{50%{transform:rotate(5deg)}}
+.worm{transform-origin:50% 100%;animation:sway 2.6s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body data-s="home">
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-cam" viewBox="0 0 64 64"><path fill="currentColor" fill-rule="evenodd" d="M22 12h20l5 8h9a6 6 0 0 1 6 6v24a6 6 0 0 1-6 6H8a6 6 0 0 1-6-6V26a6 6 0 0 1 6-6h9zM32 24a13 13 0 1 0 0 26 13 13 0 0 0 0-26zm0 6a7 7 0 1 1 0 14 7 7 0 0 1 0-14z"/></symbol>
+<symbol id="i-play" viewBox="0 0 64 64"><path fill="currentColor" d="M18 11c0-4 4-6 7-4l28 21c3 2 3 6 0 8L25 57c-3 2-7 0-7-4z"/></symbol>
+<symbol id="i-pause" viewBox="0 0 64 64"><rect x="13" y="9" width="14" height="46" rx="5" fill="currentColor"/><rect x="37" y="9" width="14" height="46" rx="5" fill="currentColor"/></symbol>
+<symbol id="i-tap" viewBox="0 0 64 64"><path fill="currentColor" d="M25 21a5 5 0 0 1 10 0v15l14 4c4 1 6 4 5 8l-2 9c-1 3-3 5-6 5H33c-3 0-5-1-7-3L14 45c-3-4 2-8 6-5l5 4z"/><path fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" d="M30 4v5M14 9l4 4M46 9l-4 4M9 23h5M46 23h5"/></symbol>
+<symbol id="i-voice" viewBox="0 0 64 64"><path fill="currentColor" d="M6 23h12l16-13c2-2 5 0 5 3v38c0 3-3 5-5 3L18 41H6c-2 0-3-1-3-3V26c0-2 1-3 3-3z"/><path fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" d="M47 23q7 9 0 18M54 14q14 18 0 36"/></symbol>
+<symbol id="i-swap" viewBox="0 0 64 64"><path fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" d="M8 22h46M42 9l13 13-13 13M56 45H10M22 32L9 45l13 13"/></symbol>
+<symbol id="worm" viewBox="0 0 160 190"><path fill="#3f9b3a" d="M52 190V70a34 34 0 0 1 68 0v120z"/><path fill="#6cc551" d="M46 190V66a34 34 0 0 1 62-19c-22 6-20 30-20 50v93z"/><path fill="none" stroke="#3f9b3a" stroke-width="5" stroke-linecap="round" d="M50 122q17 12 40 6M50 150q17 12 40 6M70 34q-4-20-18-24M94 34q4-18 16-22"/><circle cx="50" cy="9" r="7" fill="#d81e5b"/><circle cx="112" cy="11" r="7" fill="#d81e5b"/><g fill="#fff" stroke="#3a1248" stroke-width="5"><circle cx="62" cy="67" r="19"/><circle cx="103" cy="67" r="19"/></g><path stroke="#3a1248" stroke-width="5" d="M81 66h4"/><circle cx="65" cy="72" r="8" fill="#3a1248"/><circle cx="100" cy="72" r="8" fill="#3a1248"/><circle cx="68" cy="69" r="2.6" fill="#fff"/><circle cx="103" cy="69" r="2.6" fill="#fff"/><path d="M68 96q14 16 29 0" fill="none" stroke="#3a1248" stroke-width="5" stroke-linecap="round"/></symbol>
+</defs></svg>
+<input id="cam" type="file" accept="image/*" capture="environment" hidden>
+<input id="pick" type="file" accept="image/*" hidden>
+
+<style>
+#home{justify-content:space-between;padding-top:14px;position:relative}
+#lang{align-self:flex-end;margin-right:14px;display:flex;background:var(--page);border-radius:99px;padding:4px}
+#lang button{min-width:52px;height:44px;border-radius:99px;font-weight:700}
+#lang button[aria-pressed=true]{background:var(--ink);color:var(--page)}
+.mid{display:flex;flex-direction:column;align-items:center;gap:22px;padding:0 20px}
+#art{width:min(100%,560px);height:38vh;max-height:340px;padding:0;display:block;flex:none}
+#art svg{width:100%;height:100%;display:block;overflow:visible}
+</style>
+<main id="home">
+ <div id="lang" role="group" aria-label="Langue / Language"><button id="l-fr" data-l="fr">FR</button><button id="l-en" data-l="en">EN</button></div>
+ <div class="mid"><h1 data-t="title"></h1>
+ <button class="snap" id="b-cam" data-a="cam"><svg viewBox="0 0 64 64"><use href="#i-cam"/></svg></button>
+ <button class="quiet" id="b-pick" data-t="pick"></button></div>
+ <button id="art" data-a="help"><svg viewBox="0 0 400 260" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <g class="worm"><use href="#worm" x="118" y="0" width="160" height="190"/></g>
+  <path fill="#97103c" d="M-20 150Q100 122 200 160q100-38 220-10v120H-20z"/>
+  <path fill="#fffdf6" d="M0 138Q110 112 200 152v108H0z"/><path fill="#f3e6cf" d="M400 138q-110-26-200 14v108h200z"/>
+  <path fill="#e2cfb0" d="M200 152q14-8 30-12v120h-30z"/>
+  <g fill="none" stroke="#3a1248" stroke-width="7" stroke-linecap="round" opacity=".8"><path d="M30 164q60-14 130 6M30 190q60-14 130 6M30 216q40-9 80-3M250 170q60-20 120-6M250 196q60-20 120-6M250 222q30-10 70-9"/></g></svg></button>
+</main>
+
+<style>
+#look{justify-content:center;gap:24px;padding:20px}
+#shot{width:min(74vw,330px);height:44vh;object-fit:cover;border:10px solid var(--page);border-radius:14px;transform:rotate(-2deg)}
+#look .w{width:120px;margin-top:-92px;position:relative}
+</style>
+<main id="look" aria-live="polite"><img id="shot" alt=""><svg class="w worm" viewBox="0 0 160 190" aria-hidden="true"><use href="#worm"/></svg>
+ <h2 id="looking"></h2><button class="quiet" id="b-stop" data-t="stop"></button></main>
+
+<style>
+#tongue{flex:none;width:100%;background:var(--page);display:flex;justify-content:center;align-items:center;gap:12px;padding:12px 14px 4px}
+#voices{display:flex;align-items:center;border:3px solid var(--ink);border-radius:99px;padding:3px 3px 3px 12px}
+#voices svg{width:24px;height:24px;flex:none;margin-right:8px}
+#voices button{min-width:50px;min-height:44px;border-radius:99px;font-weight:700}
+#tongue button[aria-pressed=true]{background:var(--ink);color:var(--page)}
+#text{flex:1;width:100%;overflow-y:auto;background:var(--page);border-radius:0 0 34px 34px;padding:24px max(18px,calc(50vw - 340px)) 40px;font-size:clamp(28px,7.6vw,40px);line-height:1.65}
+#text p{margin:0 0 .55em}
+#text button{padding:0 .1em;margin:0 -.04em;border-radius:.28em;line-height:1.35;display:inline;user-select:none;-webkit-user-select:none}
+#text .seen{background:var(--seen)}
+#text .on{background:var(--lit);color:#3a1248;box-shadow:0 0 0 .1em var(--lit)}
+#bar{flex:none;display:grid;grid-template-columns:1fr 1fr 84px;gap:12px;width:100%;max-width:720px;padding:14px 14px 18px}
+#bar button{min-height:92px;border-radius:26px;background:var(--page);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-weight:700;font-size:16px;line-height:1.15;padding:8px 4px}
+#bar svg{width:38px;height:38px}
+#bar button[aria-pressed=true]{background:var(--ink);color:var(--page)}
+#bar #b-next{background:var(--hot);color:#fff}
+#say{flex:none;margin:12px 16px 0;text-align:center}#say:empty{display:none}
+</style>
+<main id="read"><div id="tongue"><div id="voices" role="group"><svg aria-hidden="true"><use href="#i-voice"/></svg><button id="r-fr" data-r="fr">FR</button><button id="r-en" data-r="en">EN</button></div></div>
+ <div id="text"></div><div id="say" role="status"></div>
+ <div id="bar"><button id="m-read" data-a="read"><svg><use href="#i-play"/></svg><span data-t="mread"></span></button>
+ <button id="m-tap" data-a="tap"><svg><use href="#i-tap"/></svg><span data-t="mtap"></span></button>
+ <button id="b-next" data-a="cam"><svg><use href="#i-cam"/></svg></button></div></main>
+
+<style>#oops{justify-content:center;gap:24px;padding:24px}#oops .w{width:130px}</style>
+<main id="oops"><svg class="w worm" viewBox="0 0 160 190" aria-hidden="true"><use href="#worm"/></svg><h2 id="why" role="status"></h2>
+ <button class="snap" id="b-again" data-a="cam"><svg viewBox="0 0 64 64"><use href="#i-cam"/></svg></button><button class="quiet" id="b-home" data-t="home"></button></main>
+
+<script>
+{
+const $=i=>document.getElementById(i), RATE=.85;
+const T={
+fr:{title:'Montre-moi ta page !',pick:'Choisir une photo',first:'J’apprends à lire… C’est seulement la première fois.',look:'Je regarde ta page…',stop:'Arrêter',mread:'Lis-moi',mpause:'Pause',mtap:'Je touche',home:'Retour',cam:'Prendre une photo',
+ snap:'Prends la page entière en photo !',help:'Appuie sur le gros bouton rose, et prends ta page en photo. Ensuite, je te la lis !',taph:'Touche un mot, et je te le dis !',
+ none:'Je ne vois pas de mots. On essaie une autre page ?',blur:"C'est un peu flou. Tiens bien le téléphone, et recommence !",bad:'Oups, ça n’a pas marché. On recommence ?',vfr:'Voix française',ven:'Voix anglaise',voice:'Je prépare ma voix…',mute:'Je n’arrive pas à parler sur cet appareil.'},
+en:{title:'Show me your page!',pick:'Choose a photo',first:'I’m learning to read… Only the first time.',look:'I’m looking at your page…',stop:'Stop',mread:'Read to me',mpause:'Pause',mtap:'I tap',home:'Back',cam:'Take a photo',
+ snap:'Take a photo of the whole page!',help:'Press the big pink button and take a photo of your page. Then I will read it to you!',taph:'Touch a word!',
+ none:'I can’t see any words. Shall we try another page?',blur:'That one is a bit blurry. Hold the phone still and try again!',bad:'Oops, that didn’t work. Shall we try again?',vfr:'French voice',ven:'English voice',voice:'Getting my voice ready…',mute:'I can’t talk on this device.'}};
+let ui='fr'; // French unless someone taps EN
+try{const l=localStorage.getItem('bw-free-lang');if(T[l])ui=l}catch{}
+let lines=[], mode='', at=0, run=0, ctl=null, url='', keep=null;
+
+const go=s=>{document.body.dataset.s=s};
+const icon=(b,n)=>b.querySelector('use').setAttribute('href','#i-'+n);
+function words(){
+  document.documentElement.lang=ui;
+  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=T[ui][e.dataset.t]);
+  for(const i of ['b-cam','b-next','b-again'])$(i).setAttribute('aria-label',T[ui].cam);
+  $('art').setAttribute('aria-label',T[ui].help);
+  for(const l of ['fr','en'])$('l-'+l).setAttribute('aria-pressed',l===ui);
+  $('r-fr').setAttribute('aria-label',T[ui].vfr);$('r-en').setAttribute('aria-label',T[ui].ven);
+  paint();
+}
+function paint(){
+  const on=mode==='read'&&run>0;
+  $('m-read').setAttribute('aria-pressed',on);$('m-tap').setAttribute('aria-pressed',mode==='tap');
+  icon($('m-read'),on?'pause':'play');$('m-read').querySelector('span').textContent=T[ui][on?'mpause':'mread'];
+}
+
+/* ---------- voice: Bookworm's own natural voice (voice/worker.js); the phone's voice only if that one cannot run ---------- */
+const syn=window.speechSynthesis;
+const ODD=/albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|fred|junior|ralph|kathy|eddy|flo\b|grandma|grandpa|reed|rocko|sandy|shelley/i;
+function voice(l){
+  const v=(syn?.getVoices()||[]).filter(v=>v.lang.toLowerCase().startsWith(l));
+  const score=v=>(ODD.test(v.name)?-50:0)+(/premium|enhanced|natural|améliorée/i.test(v.name)?20:0)+(/audrey|aurelie|amelie|amélie|thomas|marie|samantha|serena|kate|daniel|google/i.test(v.name)?6:0)+(/fr.fr|en.(gb|us)/i.test(v.lang)?5:0)+(v.localService?3:0);
+  return v.sort((a,b)=>score(b)-score(a))[0];
+}
+syn?.getVoices();
+let stopNow=null,ctx=null,pct=100,ready={},wk=null,nid=0;
+const jobs=new Map(),made=new Map(),clips=new Map();
+function wake(){ // sound may only start from a touch
+  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}
+  try{ctx??=new (window.AudioContext||window.webkitAudioContext)();if(ctx.state!=='running')ctx.resume()?.catch(()=>{})}catch{}
+}
+addEventListener('click',wake,true);
+function worker(){
+  if(wk)return wk;
+  wk=new Worker('voice/worker.js');
+  wk.onmessage=({data:d})=>{if(d.pct!=null){pct=d.pct;showWait()}else if(d.ready)ready[d.ready]=true;else if(d.id){const j=jobs.get(d.id);jobs.delete(d.id);d.error?j?.no(d.error):j?.ok(d)}};
+  wk.onerror=()=>{for(const j of jobs.values())j.no('worker');jobs.clear();wk=null};
+  return wk;
+}
+const warm=l=>{try{worker().postMessage({warm:l})}catch{}};
+function make(text,lang,slow,words){
+  const k=lang+slow+text;if(made.has(k))return made.get(k);
+  const p=new Promise((ok,no)=>{const id=++nid;jobs.set(id,{ok,no});worker().postMessage({id,text,lang,slow,words})}).then(d=>{ready[lang]=true;return d});
+  p.catch(()=>made.delete(k));made.set(k,p);if(made.size>60)made.delete(made.keys().next().value);
+  return p;
+}
+let waiting=0;
+const showWait=()=>{if(waiting)$('say').textContent=T[ui].voice+(pct<100?' '+pct+' %':'')};
+function wait(on){if(on){waiting=1;showWait()}else if(waiting){waiting=0;$('say').textContent=''}}
+function hush(){stopNow?.();stopNow=null;if(syn&&(syn.speaking||syn.pending))syn.cancel()}
+/* play a ready sound; true at the end, false when stopped */
+async function play(buf,marks,onIdx){
+  wake();
+  for(let i=0;i<20&&ctx.state!=='running';i++)await new Promise(r=>setTimeout(r,50));
+  if(ctx.state!=='running')throw 'silent';
+  return new Promise(ok=>{
+    const n=ctx.createBufferSource();n.buffer=buf;n.connect(ctx.destination);
+    let last=-1,done=false;const t0=ctx.currentTime+.02+(ctx.outputLatency||0);
+    const tick=setInterval(()=>{const t=ctx.currentTime-t0;let i=last;while(i+1<(marks?.length||0)&&marks[i+1]<=t+.03)i++;if(i!==last){last=i;onIdx?.(i)}},30);
+    const end=x=>{if(done)return;done=true;clearInterval(tick);if(stopNow===stop)stopNow=null;ok(x)};
+    const stop=()=>{end(false);try{n.stop()}catch{}};
+    stopNow=stop;n.onended=()=>end(true);n.start(ctx.currentTime+.02);
+  });
+}
+/* true when spoken to the end, false when stopped; rejects when no voice works */
+async function speak(text,l,o={}){
+  hush();let live=true;const stop=()=>{live=false};stopNow=stop;wake();
+  const slow=setTimeout(()=>{if(live)wait(true)},500);
+  try{
+    const d=await make(text,l,o.slow||1.15,o.words);
+    clearTimeout(slow);wait(false);if(!live)return false;
+    const buf=ctx.createBuffer(1,d.pcm.length,22050);buf.copyToChannel(d.pcm,0);
+    return await play(buf,d.marks,o.onIdx);
+  }catch(e){
+    console.warn('own voice',e);clearTimeout(slow);wait(false);if(!live)return false;
+    if(!syn||!window.SpeechSynthesisUtterance)throw e;
+    return phone(text,l,voice(l),{onStart:o.onStart,onWord:o.onWord,rate:RATE});
+  }
+}
+function phone(text,l,v,{onStart,onWord,rate}){
+  return new Promise((ok,no)=>{
+    const u=keep=new SpeechSynthesisUtterance(text);
+    u.lang=v?.lang||(l==='fr'?'fr-FR':'en-GB');if(v)u.voice=v;u.rate=rate;
+    let done=false,begun=false;
+    const end=(f,x)=>{if(done)return;done=true;clearTimeout(w);if(stopNow===stop)stopNow=null;f(x)};
+    const stop=()=>end(ok,false);
+    const w=setTimeout(()=>{if(!begun){end(no);syn.cancel()}},4000);
+    u.onstart=()=>{if(done)return;begun=true;onStart?.()};
+    u.onboundary=e=>{if(!done&&(!e.name||e.name==='word'))onWord?.(e.charIndex)};
+    u.onend=()=>end(ok,true);
+    u.onerror=e=>/interrupted|canceled/.test(e.error)?end(ok,false):end(no);
+    stopNow=stop;syn.speak(u);
+  });
+}
+/* the worm's own phrases are recorded in advance, so they play at once */
+const clip=k=>{const u='voice/say/'+ui+'-'+k+'.mp3';if(!clips.has(u)){const p=fetch(u).then(r=>r.arrayBuffer());p.catch(()=>clips.delete(u));clips.set(u,p)}return clips.get(u)};
+async function say(k){
+  hush();let live=true;const stop=()=>{live=false};stopNow=stop;wake();
+  try{const raw=(await clip(k)).slice(0);const buf=await new Promise((y,n)=>ctx.decodeAudioData(raw,y,n));if(live)await play(buf)}catch{}
+}
+
+/* ---------- the page's words ---------- */
+/* capitals are spoken like ordinary words, not spelled out */
+const lower=s=>s.replace(/\S+/g,w=>{const a=w.replace(/[^\p{L}]/gu,'');return a.length>1&&/\p{Lu}/u.test(a.slice(1))?w.toLowerCase():w});
+function build(sent){
+  lines=[];at=0;const box=$('text');box.textContent='';box.scrollTop=0;
+  sent.forEach((s,i)=>{
+    const p=document.createElement('p');p.lang=s.lang;const ws=[];
+    for(const m of s.text.matchAll(/\S+/g)){
+      if(!/[\p{L}\p{N}]/u.test(m[0])){p.append((ws.length?'\u00a0':'')+m[0]+(ws.length?'':'\u00a0'));continue}
+      if(ws.length)p.append(' ');
+      const b=document.createElement('button');b.textContent=m[0];b.dataset.i=i;b.dataset.w=ws.length;
+      p.append(b);ws.push({b,from:m.index,to:m.index+m[0].length,s:m[0]});
+    }
+    if(ws.length){box.append(p);lines.push({...s,ws,id:i})}
+  });
+}
+const clear=()=>document.querySelectorAll('#text .on').forEach(e=>e.classList.remove('on'));
+function light(w){clear();if(!w)return;w.b.classList.add('on');
+  const r=w.b.getBoundingClientRect(),t=$('text').getBoundingClientRect();
+  if(r.bottom>t.bottom-50||r.top<t.top+10)$('text').scrollBy({top:r.top-t.top-t.height/3,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
+let timer=0;
+function halt(){run=0;clearTimeout(timer);hush();clear();paint()}
+const weights=L=>L.ws.map(w=>w.s.length);
+const prep=L=>{make(lower(L.text),L.lang,1.15,weights(L)).catch(()=>{})};
+async function readAll(){
+  halt();mode='read';$('say').textContent='';const me=run=Date.now()+Math.random();paint();
+  if(at>=lines.length)at=0;
+  try{
+    for(;at<lines.length;at++){
+      const L=lines[at];let exact=false;
+      const guess=i=>{if(run!==me||exact||i>=L.ws.length)return;light(L.ws[i]);
+        const w=L.ws[i];timer=setTimeout(guess,(150+62*w.s.length+(/[.,;:!?…]$/.test(w.s)?260:0))/RATE,i+1)};
+      const nx=lines[at+1];const going=speak(...order(L));if(nx)prep(nx);
+      const ok=await going;function order(L){return [lower(L.text),L.lang,{words:weights(L),onIdx:i=>{if(run===me&&L.ws[i])light(L.ws[i])},
+        onStart:()=>{if(run===me){light(L.ws[0]);timer=setTimeout(guess,450,1)}},
+        onWord:c=>{if(run!==me)return;exact=true;clearTimeout(timer);const w=L.ws.find(w=>c<w.to);if(w)light(w)}}]}
+      clearTimeout(timer);
+      if(run!==me)return;
+      if(!ok){halt();return}
+    }
+    at=0;halt();
+  }catch{if(run===me){halt();$('say').textContent=T[ui].mute}}
+}
+async function tapWord(b){
+  const L=lines.find(l=>l.id==b.dataset.i),w=L.ws[b.dataset.w];
+  if(run)at=lines.indexOf(L);
+  halt();mode='tap';paint();$('say').textContent='';light(w);b.classList.add('seen');
+  const t=lower(w.s).replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu,'');
+  try{await speak(t+'.',L.lang,{slow:1.3})}catch{$('say').textContent=T[ui].mute}
+  if(mode==='tap'&&!stopNow)w.b.classList.remove('on');
+}
+
+/* ---------- voice switch: same words, other voice ---------- */
+let first=[];
+function tongue(){for(const l of ['fr','en'])$('r-'+l).setAttribute('aria-pressed',lines.length>0&&lines.every(x=>x.lang===l))}
+function useVoice(l){const m=mode;$('say').textContent='';warm(l);first=first.map(x=>({lang:l,text:x.text}));halt();build(first);tongue();if(m!=='tap')readAll();else{mode=m;paint();prep(lines[0])}}
+document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>useVoice(b.dataset.r));
+
+/* ---------- photo to words ---------- */
+let eyes=null,eid=0,epct=100,looking=false;const asks=new Map();
+function reader(){
+  if(eyes)return eyes;
+  eyes=new Worker('reader/worker.js');
+  eyes.onmessage=({data:d})=>{if(d.pct!=null){epct=d.pct;lookText()}else if(d.ready){epct=100;lookText()}else if(d.id){const j=asks.get(d.id);asks.delete(d.id);d.error?j?.no(d.error):j?.ok(d)}};
+  eyes.onerror=()=>{for(const j of asks.values())j.no('reader');asks.clear();eyes=null};
+  return eyes;
+}
+const lookText=()=>{$('looking').textContent=epct<100?T[ui].first+' '+epct+' %':T[ui].look};
+const readPhoto=p=>new Promise((ok,no)=>{const id=++eid;asks.set(id,{ok,no});reader().postMessage({id,...p},[p.px.buffer])});
+async function pixels(){
+  const im=new Image();im.src=url;await im.decode();
+  const k=Math.min(1,2000/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');
+  const w=c.width=Math.round(im.naturalWidth*k),h=c.height=Math.round(im.naturalHeight*k),x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,w,h);
+  const px=x.getImageData(0,0,w,h).data;c.width=c.height=0;return {px,w,h};
+}
+function oops(k){$('why').textContent=T[ui][k];$('why').dataset.k=k;go('oops');say(k)}
+async function look(file){
+  if(!file)return;
+  halt();mode='';ctl?.abort();const me=ctl=new AbortController();
+  if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(file);$('shot').src=url;lookText();go('look');say('look');
+  try{
+    const r=await readPhoto(await pixels());
+    if(ctl!==me)return;
+    const got=(Array.isArray(r?.sentences)?r.sentences:[]).filter(s=>typeof s?.text==='string'&&s.text.trim()).map(s=>({lang:/^en/i.test(s.lang)?'en':'fr',text:s.text.replace(/\s+/g,' ').trim()}));
+    first=got;build(got);
+    if(!lines.length)return oops(r?.status==='blur'?'blur':'none');
+    hush();paint();tongue();go('read');prep(lines[0]);
+  }catch(e){
+    if(ctl!==me)return;
+    console.warn('reader',e);oops('bad');
+  }
+}
+for(const i of ['cam','pick'])$(i).onchange=e=>{const f=e.target.files[0];e.target.value='';look(f)};
+
+const act={
+  cam(){halt();say('snap');$('cam').click()},
+  help(){say('help')},
+  read(){if(mode==='read'&&run)halt();else readAll()},
+  tap(){halt();mode='tap';paint();$('say').textContent=T[ui].taph;say('taph')}
+};
+document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>act[b.dataset.a]());
+$('b-pick').onclick=()=>$('pick').click();
+$('b-stop').onclick=()=>{ctl?.abort();ctl=null;hush();go('home')};
+$('b-home').onclick=()=>{hush();go('home')};
+$('text').onclick=e=>{const b=e.target.closest('button');if(b)tapWord(b)};
+document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{ui=b.dataset.l;warm(ui);try{localStorage.setItem('bw-free-lang',ui)}catch{}words();say('title')});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)halt()});
+
+words();warm(ui);for(const k of ['snap','look','help','taph'])clip(k).catch(()=>{});
+reader().postMessage({warm:1});
+navigator.storage?.persist?.().catch(()=>{});
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script></body></html>
